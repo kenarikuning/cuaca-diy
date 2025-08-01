@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Prakiraan Cuaca D.I.Yogyakarta</title>
+<title>Prakiraan Cuaca Kabupaten D.I. Yogyakarta</title>
 <style>
   body { font-family: Arial, sans-serif; padding: 15px; background:#f5f5f5; }
   h1 { text-align:center; margin-bottom: 20px;}
@@ -63,8 +63,8 @@
     { kode: "34.71.05.1005", nama: "Kabupaten Kulon Progo" },
   ];
 
-  // baseUrl relatif ke folder lokal repo GitHub Pages
-  const baseUrl = './cuaca/kabupaten/';
+  // Ganti baseUrl ke proxy Cloudflare Worker kamu
+  const baseUrl = 'https://proxyweather.informasibnnpdiy.workers.dev/';
 
   const container = document.getElementById('container');
   container.innerHTML = '';
@@ -75,7 +75,7 @@
     card.innerHTML = `<h2>${nama}</h2><p>Memuat data...</p>`;
     container.appendChild(card);
 
-    fetch(baseUrl + kode + '.json')
+    fetch(baseUrl + '?adm4=' + encodeURIComponent(kode))
       .then(response => {
         if (!response.ok) throw new Error('Data tidak ditemukan');
         return response.json();
@@ -98,7 +98,6 @@
         // Header: Jam prakiraan
         const jamHeader = document.createElement('tr');
         jamHeader.innerHTML = '<th>Hari / Jam</th>';
-        // Ambil jam dari cuaca hari pertama
         if (cuacaArray.length > 0 && cuacaArray[0].length > 0) {
           cuacaArray[0].forEach(prakiraan => {
             const jam = prakiraan.local_datetime ? prakiraan.local_datetime.split(' ')[1] : '';
