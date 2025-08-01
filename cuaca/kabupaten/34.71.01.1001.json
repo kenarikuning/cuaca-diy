@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "cuaca": [
+        [
+          {
+            "local_datetime": "2025-08-01 07:00",
+            "weather_desc": "Cerah",
+            "image": "https://bmkg.go.id/asset/cuaca/01.png",
+            "t": 29,
+            "hu": 80
+          },
+          {
+            "local_datetime": "2025-08-01 10:00",
+            "weather_desc": "Cerah Berawan",
+            "image": "https://bmkg.go.id/asset/cuaca/02.png",
+            "t": 31,
+            "hu": 75
+          },
+          {
+            "local_datetime": "2025-08-01 13:00",
+            "weather_desc": "Hujan Ringan",
+            "image": "https://bmkg.go.id/asset/cuaca/03.png",
+            "t": 28,
+            "hu": 85
+          }
+        ],
+        [
+          {
+            "local_datetime": "2025-08-02 07:00",
+            "weather_desc": "Cerah",
+            "image": "https://bmkg.go.id/asset/cuaca/01.png",
+            "t": 30,
+            "hu": 78
+          },
+          {
+            "local_datetime": "2025-08-02 10:00",
+            "weather_desc": "Hujan Ringan",
+            "image": "https://bmkg.go.id/asset/cuaca/03.png",
+            "t": 29,
+            "hu": 80
+          },
+          {
+            "local_datetime": "2025-08-02 13:00",
+            "weather_desc": "Cerah Berawan",
+            "image": "https://bmkg.go.id/asset/cuaca/02.png",
+            "t": 31,
+            "hu": 76
+          }
+        ]
+      ]
+    }
+  ]
+}

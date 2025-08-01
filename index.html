@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prakiraan Cuaca D.I.Yogyakarta</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 15px; background:#f5f5f5; }
+  h1 { text-align:center; margin-bottom: 20px;}
+  .container { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;}
+  .kabupaten {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 0 5px #ccc;
+    flex: 1 1 250px;
+    max-width: 300px;
+    padding: 15px;
+  }
+  .kabupaten h2 {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #ddd;
+    padding: 5px 7px;
+    text-align: center;
+  }
+  th {
+    background: #007BFF;
+    color: white;
+  }
+  img {
+    vertical-align: middle;
+    width: 20px;
+    height: 20px;
+  }
+  .error {
+    color: red;
+    text-align: center;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<h1>Prakiraan Cuaca Kabupaten D.I. Yogyakarta</h1>
+
+<div class="container" id="container">
+  Memuat data cuaca...
+</div>
+
+<script>
+  const kabupatenList = [
+    { kode: "34.71.01.1001", nama: "Kota Yogyakarta" },
+    { kode: "34.71.02.1002", nama: "Kabupaten Bantul" },
+    { kode: "34.71.03.1003", nama: "Kabupaten Gunungkidul" },
+    { kode: "34.71.04.1004", nama: "Kabupaten Sleman" },
+    { kode: "34.71.05.1005", nama: "Kabupaten Kulon Progo" },
+  ];
+
+  const baseUrl = 'https://kenarikuning.github.io/data-cuaca/cuaca/kabupaten/';
+
+  const container = document.getElementById('container');
+  container.innerHTML = '';
+
+  kabupatenList.forEach(({ kode, nama }) => {
+    const card = document.createElement('div');
+    card.className = 'kabupaten';
+    card.innerHTML = `<h2>${nama}</h2><p>Memuat data...</p>`;
+    container.appendChild(card);
+
+    fetch(baseUrl + kode + '.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Data tidak ditemukan');
+        return response.json();
+      })
+      .then(data => {
+        card.querySelector('p').remove();
+
+        if (!data.data || !data.data[0]?.cuaca) {
+          card.innerHTML += '<p class="error">Data cuaca tidak tersedia.</p>';
+          return;
+        }
+
+        const cuacaArray = data.data[0].cuaca;
+
+        // Buat tabel
+        const table = document.createElement('table');
+        const thead = document.createElement('thead');
+        const tbody = document.createElement('tbody');
+
+        // Header: Jam prakiraan
+        const jamHeader = document.createElement('tr');
+        jamHeader.innerHTML = '<th>Hari / Jam</th>';
+        // Ambil jam dari cuaca hari pertama
+        if (cuacaArray.length > 0 && cuacaArray[0].length > 0) {
+          cuacaArray[0].forEach(prakiraan => {
+            const jam = prakiraan.local_datetime ? prakiraan.local_datetime.split(' ')[1] : '';
+            jamHeader.innerHTML += `<th>${jam}</th>`;
+          });
+        }
+        thead.appendChild(jamHeader);
+        table.appendChild(thead);
+
+        // Baris: Hari ke-1, ke-2, dst.
+        cuacaArray.forEach((hari, indexHari) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>Hari ke-${indexHari + 1}</td>`;
+
+          hari.forEach(prakiraan => {
+            const cuaca = prakiraan.weather_desc || '-';
+            const img = prakiraan.image ? `<img src="${prakiraan.image}" alt="${cuaca}" title="${cuaca}">` : '';
+            const suhu = prakiraan.t !== undefined ? prakiraan.t + '°C' : '-';
+            const kelembapan = prakiraan.hu !== undefined ? prakiraan.hu + '%' : '-';
+
+            tr.innerHTML += `<td>${cuaca} ${img}<br>Suhu: ${suhu}<br>RH: ${kelembapan}</td>`;
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        card.appendChild(table);
+      })
+      .catch(err => {
+        card.querySelector('p').textContent = 'Gagal memuat data.';
+        console.error(err);
+      });
+  });
+</script>
+
+</body>
+</html>
